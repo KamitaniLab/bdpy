@@ -10,7 +10,6 @@ import tempfile
 
 import nibabel as nib
 import numpy as np
-import pytest
 from nibabel.gifti import GiftiDataArray, GiftiImage
 
 import bdpy
@@ -689,17 +688,6 @@ class TestExcludeMultipleSubjectsMock(unittest.TestCase):
         bdata_list = self._create({"subject": ["sub-0840"]})
         self.assertEqual(len(bdata_list), 1)
 
-    @pytest.mark.xfail(
-        strict=True,
-        raises=RuntimeError,
-        reason=(
-            "bdpy/mri/fmriprep.py deletes from fmriprep.data while iterating over "
-            "it, so excluding any subject other than the last raises "
-            "RuntimeError: OrderedDict mutated during iteration. Reported "
-            "upstream rather than fixed here; when it is fixed this test turns "
-            "into an XPASS and should become a plain assertion."
-        ),
-    )
     def test_excluding_a_non_final_subject(self) -> None:
         """Excluding a subject that is not the last key should still work."""
         bdata_list = self._create({"subject": ["sub-0001"]})
