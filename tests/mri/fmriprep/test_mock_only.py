@@ -693,6 +693,19 @@ class TestExcludeMultipleSubjectsMock(unittest.TestCase):
         bdata_list = self._create({"subject": ["sub-0001"]})
         self.assertEqual(len(bdata_list), 1)
 
+    def test_excluding_a_non_final_session(self) -> None:
+        """Excluding a session that is not the last key should still work."""
+        full = self._create({})
+        bdata_list = self._create({"session": [1]})
+        self.assertEqual(len(bdata_list), len(full))
+        for bdata, full_bdata in zip(bdata_list, full):
+            # Each mock subject has two sessions of equal length; only one remains.
+            self.assertEqual(
+                bdata.get("VoxelData").shape[0] * 2,
+                full_bdata.get("VoxelData").shape[0],
+            )
+            np.testing.assert_array_equal(np.unique(bdata.get("Session")), [1])
+
 
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()
